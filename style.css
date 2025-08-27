@@ -1,0 +1,43 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+#world {
+    position: relative;
+    background: #222;
+    overflow: hidden;
+}
+
+#player {
+    position: absolute;
+    background: yellow;
+    border-radius: 50%;
+    z-index: 10;
+}
+
+.wall {
+    position: absolute;
+    background: #00ff22;
+}
+
+.dot {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: gold;
+    border-radius: 50%;
+    z-index: 5;
+}
+
+.monster {
+    position: absolute;
+    background: purple;
+    border-radius: 50%;
+    z-index: 9;
+}
