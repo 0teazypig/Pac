@@ -1,3 +1,8 @@
+let backgroundMusic = new Audio("C00k.wav");
+backgroundMusic.loop = true;  // keep looping
+backgroundMusic.volume = 0.5; // adjust loudness
+
+
 const world = document.getElementById("world");
 const player = document.getElementById("player");
 const tileSize = 20;
@@ -18,7 +23,7 @@ const level1 = [
   "######.##### ## #####.######",
   "     #.##### ## #####.#     ",
   "     #.##          ##.#     ",
-  "     #.## ### P ## ##.#      ",
+  "     #.## ### P ## ##.#     ",
   "######.## #      # ##.######",
   "      .   #      #   .      ",
   "######.## #      # ##.######",
@@ -94,8 +99,6 @@ function loadLevel(layout) {
   world.style.width = layout[0].length * tileSize + "px";
   world.style.height = layout.length * tileSize + "px";
 }
-
-loadLevel(level1);
 
 // Movement
 let currentDir = null;
@@ -174,7 +177,7 @@ function movePlayer() {
 }
 
 // Monster AI
-const monsterSpeed = 1; // pixels per frame
+const monsterSpeed = 1;
 
 function moveMonsters() {
   const px = snapToGrid(player.offsetLeft);
@@ -195,7 +198,6 @@ function moveMonsters() {
       });
 
       if (directions.length > 0) {
-        // 80% chance to chase player, 20% random
         if (Math.random() < 0.8) {
           let bestDir = directions[0];
           let minDist = Infinity;
@@ -209,12 +211,10 @@ function moveMonsters() {
           mon.dir = directions[Math.floor(Math.random() * directions.length)];
         }
       } else {
-        // If trapped, allow backtracking
         mon.dir = null;
       }
     }
 
-    // Move monster in current direction
     if (mon.dir) {
       const [dx, dy] = dirToDelta(mon.dir);
       const newX = mon.x + dx * monsterSpeed;
@@ -225,24 +225,58 @@ function moveMonsters() {
         mon.el.style.left = mon.x + "px";
         mon.el.style.top = mon.y + "px";
       } else {
-        mon.dir = null; // pick new direction next frame
+        mon.dir = null;
       }
     }
 
-    // Collision with player
     if (Math.abs(mon.x - player.offsetLeft) < tileSize / 2 && Math.abs(mon.y - player.offsetTop) < tileSize / 2) {
       gameOver();
     }
   });
 }
 
-
 // Game loop
-let animationId;
+let animationId = null;
+
 function gameLoop() {
+  animationId = requestAnimationFrame(gameLoop);
   movePlayer();
   moveMonsters();
-  animationId = requestAnimationFrame(gameLoop);
 }
 
-gameLoop();
+// Game Over
+function gameOver() {
+  if (animationId) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+ // Stop background music
+  backgroundMusic.pause();
+  backgroundMusic.currentTime = 0;
+  document.getElementById("gameOverScreen").style.display = "flex";
+
+  const laugh = new Audio("laugh.mp3");
+  laugh.play();
+}
+
+// Start + Restart
+document.getElementById("startBtn").addEventListener("click", () => {
+  document.getElementById("startScreen").style.display = "none";
+  loadLevel(level1);
+  // Reset and play music
+  backgroundMusic.currentTime = 0;
+  backgroundMusic.play();
+  gameLoop();
+});
+
+document.getElementById("restartBtn").addEventListener("click", () => {
+  document.getElementById("gameOverScreen").style.display = "none";
+  loadLevel(level1);
+  currentDir = null;
+  nextDir = null;
+  // Restart background music
+  backgroundMusic.currentTime = 0;
+  backgroundMusic.play();
+
+  if (!animationId) gameLoop();
+});
