@@ -1,31 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: 'Press Start 2P', cursive;
     background: #111;
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
+    color: white;
 }
 
 #world {
     position: relative;
     background: #222;
     overflow: hidden;
+    box-shadow: 0 0 20px #000 inset;
 }
 
+/* Player (Pac-Man) */
 #player {
     position: absolute;
-    background: yellow;
+    background: rgb(255, 255, 255);
     border-radius: 50%;
     z-index: 10;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 0, 50% 50%);
+    animation: chomp 0.3s infinite alternate;
 }
 
+@keyframes chomp {
+    0% { clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 0, 50% 50%); }
+    100% { clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 0, 70% 30%); }
+}
+
+/* Walls */
 .wall {
     position: absolute;
-    background: #00ff22;
+    background: #000000;
+    box-shadow: 0 0 8px #00ff22, 0 0 16px #00ff22;
 }
 
+/* Dots */
 .dot {
     position: absolute;
     width: 6px;
@@ -33,14 +48,35 @@ body {
     background: gold;
     border-radius: 50%;
     z-index: 5;
+    box-shadow: 0 0 6px gold, 0 0 12px orange;
 }
 
+/* Monsters (ghost-like) */
 .monster {
     position: absolute;
+    width: 18px;
+    height: 18px;
     background: purple;
-    border-radius: 50%;
+    border-radius: 50% 50% 0 0;
+    overflow: hidden;
+    box-shadow: 0 0 8px purple, 0 0 12px violet;
     z-index: 9;
 }
+
+.monster::before, .monster::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    width: 5px;
+    height: 5px;
+    background: white;
+    border-radius: 50%;
+}
+
+.monster::before { left: 3px; }
+.monster::after  { right: 3px; }
+
+/* Start Screen */
 #startScreen {
     position: fixed;
     top: 0;
@@ -52,12 +88,13 @@ body {
     justify-content: center;
     align-items: center;
     z-index: 200;
+    flex-direction: column;
 }
 
 #startBtn {
     padding: 20px 40px;
-    font-size: 24px;
-    font-family: Arial, sans-serif;
+    font-size: 18px;
+    font-family: 'Press Start 2P', cursive;
     background: gold;
     border: none;
     border-radius: 10px;
@@ -68,6 +105,8 @@ body {
 #startBtn:hover {
     background: orange;
 }
+
+/* Game Over Screen */
 #gameOverScreen {
     position: fixed;
     top: 0;
@@ -79,7 +118,7 @@ body {
     justify-content: center;
     align-items: center;
     z-index: 300;
-    color: red;
+    flex-direction: column;
 }
 
 .gameOverBox {
@@ -89,18 +128,70 @@ body {
 .gameOverBox h1 {
     font-size: 50px;
     margin-bottom: 20px;
+    color: red;
+    text-shadow: 0 0 10px red, 0 0 20px orange, 0 0 40px yellow;
+    animation: flicker 1s infinite alternate;
 }
 
+@keyframes flicker {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
+
+/* Restart Button */
 #restartBtn {
     padding: 15px 30px;
-    font-size: 20px;
+    font-size: 16px;
     background: gold;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     transition: 0.2s;
+    font-family: 'Press Start 2P', cursive;
 }
 
 #restartBtn:hover {
     background: orange;
 }
+#exitDoor {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: cyan;
+    border: 2px solid white;
+    border-radius: 4px;
+    display: none; /* hidden until unlocked */
+    box-shadow: 0 0 10px cyan, 0 0 20px blue;
+    z-index: 8;
+}
+/* Fruit base style as plain emoji */
+.fruit {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    z-index: 8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 15px; /* Emoji size */
+    cursor: pointer;
+    pointer-events: none; /* So player can move over them without blocking */
+}
+
+/* Specific fruit types with emojis */
+.fruit.speed::before {
+    content: "🍓";
+}
+
+.fruit.eatMonsters::before {
+    content: "🍌";
+}
+
+.fruit.invisible::before {
+    content: "🍇";
+}
+
+/* .fruit.phaseWalls::before {
+    content: "🥝";
+} */
